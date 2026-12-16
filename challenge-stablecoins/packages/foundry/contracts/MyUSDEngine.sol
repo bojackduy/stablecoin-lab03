@@ -196,7 +196,11 @@ contract MyUSDEngine is Ownable {
 
     // Checkpoint 7: Liquidation - Enforcing System Stability
     function isLiquidatable(address user) public view returns (bool) {
-        return calculatePositionRatio(user) * 100 < COLLATERAL_RATIO * PRECISION;
+        uint256 positionRatio = calculatePositionRatio(user);
+        // No debt => ratio is type(uint256).max; `max * 100` would overflow and revert
+        // (bug in the reference solution), so answer explicitly.
+        if (positionRatio == type(uint256).max) return false;
+        return positionRatio * 100 < COLLATERAL_RATIO * PRECISION;
     }
 
     function liquidate(address user) external {
