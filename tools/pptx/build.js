@@ -390,6 +390,43 @@ async function build() {
     s.addNotes("Arbitrageur và người thanh lý đều là người lạ, làm vì có lãi. Hệ thống sau thanh lý vẫn đủ bảo chứng.");
   }
 
+  // ---------------------------------------------------------------- Q16 DAI (new question from Khoa)
+  {
+    const s = content(S3, "Q16 · DAI ngoài đời", "DAI xử lý giá ETH/USD thay đổi thế nào?");
+    const steps = [
+      [fa.FaTowerBroadcast, "Nhiều nguồn giá", "Medianizer lấy trung vị: một nguồn sai không kéo được giá.", C.accent4],
+      [fa.FaHourglassHalf, "OSM trễ 1 giờ", "Giá mới có hiệu lực sau 1 giờ: kịp phát hiện oracle bị tấn công.", C.accent2],
+      [fa.FaShieldHalved, "Vùng đệm 145%", "Vault ETH-A phải giữ ≥ 145% theo giá đã trễ.", C.accent1],
+      [fa.FaGavel, "Đấu giá Hà Lan", "Liquidations 2.0: giá giảm dần, mua trọn lô trong một block.", C.accent3],
+      [fa.FaLifeRing, "Nếu vẫn thiếu", "Quỹ thặng dư bù; còn thiếu thì đúc MKR/SKY bán bù.", C.text2],
+    ];
+    const cw = 2.2, gap = 0.283, y = 1.7, ch = 3.05;
+    for (let i = 0; i < steps.length; i++) {
+      const [Ic, t, d, col] = steps[i];
+      const x = M + i * (cw + gap);
+      card(s, x, y, cw, ch, { shadow: true, name: `dai step ${i + 1}` });
+      await iconCircle(s, Ic, x + 0.25, y + 0.25, 0.7, col);
+      text(s, String(i + 1), { x: x + cw - 0.75, y: y + 0.25, w: 0.5, h: 0.55, fontSize: 24, bold: true, color: C.accent5, align: "right", fontFace: THEME.headFontFace });
+      text(s, t, { x: x + 0.25, y: y + 1.08, w: cw - 0.5, h: 0.62, fontSize: 16, bold: true, color: C.text1 });
+      text(s, d, { x: x + 0.25, y: y + 1.78, w: cw - 0.5, h: 1.15, fontSize: 14, color: C.text2 });
+      if (i < steps.length - 1) s.addShape(pres.shapes.RIGHT_ARROW, { x: x + cw + 0.04, y: y + ch / 2 - 0.12, w: gap - 0.08, h: 0.24, fill: { color: C.accent5 }, line: { type: "none" } });
+    }
+    const bw = 5.95, by = 5.0, bh = 1.7;
+    card(s, M, by, bw, bh, { fill: C.accent4, transparency: 90, line: C.accent4, name: "psm card" });
+    await iconCircle(s, fa.FaRightLeft, M + 0.25, by + 0.25, 0.6, C.accent4);
+    text(s, "PSM: đổi USDC ↔ DAI 1:1", { x: M + 1.05, y: by + 0.25, w: bw - 1.3, h: 0.45, fontSize: 17, bold: true, color: C.text1 });
+    text(s, "Giữ peg rất chắc, nhưng DAI gánh rủi ro USDC: rơi theo USDC khi SVB sập (3/2023).", { x: M + 1.05, y: by + 0.75, w: bw - 1.3, h: 0.9, fontSize: 14, color: C.text2 });
+    const lx = M + bw + 0.233;
+    card(s, lx, by, bw, bh, { fill: C.text1, name: "lab card" });
+    await iconCircle(s, fa.FaFlask, lx + 0.25, by + 0.25, 0.6, C.accent6, HEX.dk1);
+    text(s, "Vì sao lab cố định ETH/USD?", { x: lx + 1.05, y: by + 0.25, w: bw - 1.3, h: 0.45, fontSize: 17, bold: true, color: C.background1 });
+    text(s, "README: để thấy riêng tác động của lãi suất lên peg. Nhóm bỏ đơn giản hóa này bằng yarn demo:crash.", { x: lx + 1.05, y: by + 0.75, w: bw - 1.3, h: 0.9, fontSize: 14, color: C.accent5 });
+    s.addNotes(
+      "Câu hỏi của Khoa, xuất phát từ README: lab cố định ETH/USD để đơn giản hóa. DAI ngoài đời xử lý qua 5 bước: trung vị nhiều nguồn, OSM trễ 1 giờ, vùng đệm 145%, đấu giá Hà Lan (Liquidations 2.0, MIP45), và nếu thiếu thì quỹ thặng dư rồi đúc MKR/SKY. " +
+        "PSM giữ peg bằng USDC nhưng làm DAI phụ thuộc USDC. MakerDAO đã đổi tên thành Sky; DAI chuyển được 1:1 sang USDS.",
+    );
+  }
+
   // ---------------------------------------------------------------- 11 Q7 bad debt
   {
     const s = content(S3, "Q7 · Khi nào thì sập? · Demo 4", "Giá rơi nhanh hơn thanh lý → nợ xấu");
@@ -699,6 +736,39 @@ async function build() {
     text(s, "Quét để xem mã nguồn", { x: 9.05, y: 4.8, w: 3.2, h: 0.4, fontSize: 13, bold: true, color: C.text1, align: "center" });
     text(s, "github.com/bojackduy/stablecoin-lab03", { x: M + 0.1, y: 5.85, w: 7, h: 0.4, fontSize: 15, color: C.accent6, fontFace: "Courier New", hyperlink: { url: REPO_URL } });
     s.addNotes("Câu hỏi hay gặp: vì sao lãi vay ≥ lãi tiết kiệm; debt shares là gì; người bị thanh lý có mất hết không; nếu tất cả cùng trả nợ thì sao; vì sao không dùng giá DEX làm oracle.");
+  }
+
+  // ---------------------------------------------------------------- backup Q&A
+  const S7 = "Dự phòng · hỏi đáp";
+  pres.addSection({ title: S7 });
+  const qa = [
+    [
+      ["Vì sao lãi vay phải ≥ lãi tiết kiệm?", "Mọi MyUSD do người vay tạo ra và chịu lãi vay; lãi trả người gửi lấy từ đó. Ngược lại thì hệ thống vỡ nợ."],
+      ["Debt shares là gì?", "Mỗi người giữ cổ phần nợ; hệ thống chỉ tăng một tỷ giá chung, chi phí O(1) thay vì lặp qua mọi người vay."],
+      ["Người bị thanh lý có mất hết không?", "Không. Họ giữ MyUSD đã mint và ETH dư sau khi trả nợ + 10%. Demo: Carol còn 1,91 ETH."],
+      ["Oracle trễ 1 giờ, ETH rơi trong giờ đó thì sao?", "Vault vẫn định giá theo giá cũ; vùng đệm 145–150% phải đủ chịu 1 giờ biến động."],
+      ["Ai quyết định lãi suất ngoài đời?", "Sky/Maker: bỏ phiếu quản trị. Liquity v2: người vay tự đặt. RAI: bộ điều khiển PI. Lab: ai cũng gọi được."],
+      ["Flash loan liên quan gì tới tấn công oracle?", "Vay không thế chấp trong một giao dịch: kẻ tấn công không cần sẵn 300 ETH như test C."],
+    ],
+    [
+      ["Nếu giá ETH tăng mạnh thì sao?", "Người dùng mint thêm để đòn bẩy, bán MyUSD → giá dưới 1 USD → phải tăng lãi vay (yarn simulate)."],
+      ["Blacklist có trái tinh thần phi tập trung?", "Đánh đổi pháp lý: Circle đóng băng USDC của Tornado Cash sau lệnh OFAC (8/2022)."],
+      ["Làm sao biết USDT đủ dự trữ?", "Attestation hằng quý (BDO), không phải kiểm toán đầy đủ. Chuỗi không thấy tiền trong ngân hàng."],
+      ["DAI dùng USDC qua PSM còn phi tập trung?", "Chỉ một phần: peg chắc hơn nhưng DAI rơi theo USDC tháng 3/2023."],
+      ["Stablecoin khác CBDC thế nào?", "CBDC do ngân hàng trung ương phát hành; stablecoin do công ty tư nhân hoặc giao thức."],
+      ["Nhóm có deploy lên mạng thật không?", "Chưa: demo chạy trên chain local để tái hiện được; yarn demo:live chỉ đọc mainnet."],
+    ],
+  ];
+  for (let k = 0; k < qa.length; k++) {
+    const s = content(S7, `Dự phòng · câu hỏi phản biện ${k + 1}/2`, `Câu hỏi có thể gặp (${k + 1}/2)`);
+    const hdr = (t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: C.text1 } } });
+    const rows = [[hdr("Câu hỏi"), hdr("Trả lời ngắn")], ...qa[k].map(([q, a]) => [{ text: q, options: { bold: true, color: C.text1 } }, { text: a, options: { color: C.text2 } }])];
+    s.addTable(rows, {
+      x: M, y: 1.65, w: W - 2 * M, colW: [4.1, W - 2 * M - 4.1], rowH: [0.5, 0.78, 0.78, 0.78, 0.78, 0.78, 0.78],
+      fontSize: 15, valign: "middle", margin: [0, 0.15, 0, 0.15],
+      border: { type: "solid", pt: 0.75, color: "D6E4DE" }, fill: { color: C.background1 }, objectName: `backup qa ${k + 1}`,
+    });
+    s.addNotes("Slide dự phòng: chỉ mở khi thầy hoặc các bạn hỏi. Chi tiết và nguồn nằm trong Seminar-QA.md.");
   }
 
   await pres.writeFile({ fileName: OUT });

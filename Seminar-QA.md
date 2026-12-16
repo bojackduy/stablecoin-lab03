@@ -272,6 +272,55 @@ Mẹo giảm phí:
 | Nhóm có tìm thấy lỗi gì không? | Có hai điểm: (1) lời giải mẫu `isLiquidatable` bị **tràn số và revert** với người không có nợ (test F); (2) lãi phải được ghi nhận trước mỗi thao tác mint/repay/liquidate, nếu không lãi thành lãi đơn (test G: 120 thay vì 121). |
 | Vì sao không dùng giá DEX làm oracle? | Giá tức thời đổi được bằng một giao dịch lớn hoặc flash loan. Test C: lãi 19,4 ETH. Nên dùng feed nhiều nguồn, có độ trễ hoặc TWAP. |
 
+# Bổ sung (tối 16/12) — câu hỏi mới của nhóm
+
+## Q16. Đồng DAI xử lý việc giá ETH/USD thay đổi liên tục như thế nào?
+
+Câu hỏi này xuất phát từ README của bài lab: "*ETH/USD price is fixed at the time you deploy the contracts … just a shortcut … to simplify*".
+
+**Vì sao bài lab cố định giá ETH/USD?** Nếu giá ETH cũng biến động, người học không tách được giá MyUSD thay đổi vì lãi suất hay vì ETH. Phần mở rộng của nhóm (`yarn demo:crash`) bỏ đơn giản hóa này. Ngoài đời, DAI (nay là Sky/USDS) xử lý giá ETH thay đổi qua một chuỗi bước:
+
+| Bước | Cơ chế | Làm gì |
+|:--|:--|:--|
+| 1 | **Nhiều nguồn giá** (Medianizer) | Lấy trung vị của nhiều nguồn giá được cho phép. Một nguồn sai không kéo được giá. |
+| 2 | **Oracle Security Module (OSM)** | Giá mới chỉ có hiệu lực sau **1 giờ**, nên có thời gian phát hiện oracle bị tấn công và dừng (`stop`) hoặc kích hoạt Emergency Shutdown. |
+| 3 | **Vùng đệm** | Vault ETH-A phải giữ ≥ **145%** theo giá đã trễ 1 giờ. Vùng đệm phải đủ lớn để chịu biến động trong 1 giờ đó. |
+| 4 | **Thanh lý — Liquidations 2.0** (MIP45) | Đấu giá kiểu Hà Lan: giá bắt đầu cao rồi giảm dần, người mua lấy trọn lô trong một block. Thay cho đấu giá kiểu Anh, cơ chế đã bị thắng với giá 0 trong Black Thursday 2020. |
+| 5 | **Nếu vẫn thiếu** | Quỹ thặng dư bù trước. Còn thiếu thì đúc token quản trị (MKR, nay là SKY) bán lấy DAI để bù (debt auction). Đường cuối: Emergency Shutdown. |
+
+**Peg Stability Module (PSM).** Người dùng đổi USDC ↔ DAI theo tỷ lệ 1:1 cố định, không cần vay. Arbitrage qua PSM giữ DAI rất sát 1 USD.
+
+- Đổi lại, DAI gánh rủi ro của USDC: khi USDC mất peg do SVB (3/2023), DAI cũng rơi theo.
+- Vì vậy câu "DAI phi tập trung" cần kèm điều kiện.
+
+So với MyUSD:
+
+| | MyUSD (bài lab) | DAI ngoài đời |
+|:--|:--|:--|
+| Nguồn giá | Giá tức thời 1 DEX | Trung vị nhiều nguồn + trễ 1 giờ |
+| Thanh lý | Ai cũng gọi `liquidate`, nhận +10% | Đấu giá Hà Lan, có phạt thanh lý |
+| Nợ xấu | Không xử lý (demo: Bob 500 USD) | Quỹ thặng dư → đúc MKR/SKY → Emergency Shutdown |
+| Neo phụ | Không có | PSM đổi USDC 1:1 |
+
+## Câu hỏi phản biện bổ sung
+
+| Câu hỏi | Trả lời ngắn |
+|:--|:--|
+| Oracle trễ 1 giờ, nếu ETH rơi mạnh trong giờ đó thì sao? | Vault vẫn được định giá bằng giá cũ, nên vùng đệm 145–150% phải đủ để chịu 1 giờ biến động. Đánh đổi giữa chống tấn công oracle và tốc độ thanh lý. |
+| Ngoài đời ai quyết định lãi suất? | Sky/Maker: người nắm token quản trị bỏ phiếu. Liquity v2: người vay tự đặt lãi, ai đặt thấp bị redeem trước. RAI: bộ điều khiển PI tự động. Bài lab: ai cũng gọi được `RateController`, chỉ để học. |
+| Thanh lý toàn bộ hay một phần? | MyUSD thanh lý toàn bộ nợ. Aave thường chỉ cho thanh lý một phần mỗi lần (close factor). Đấu giá của Maker cho mua từng phần lô. Thanh lý một phần bớt khắc nghiệt với người vay. |
+| Flash loan liên quan gì đến tấn công oracle? | Flash loan là khoản vay không thế chấp, trả trong cùng giao dịch. Ở test C kẻ tấn công dùng 300 ETH của mình; ngoài đời họ có thể vay. Vì vậy oracle không được dựa vào giá tức thời của một pool. |
+| Phí gas và nghẽn mạng ảnh hưởng gì? | Black Thursday 2020: gas tăng vọt, bot của Maker không đặt giá kịp, có lô bị thắng với giá 0. Thanh lý chỉ an toàn khi mạng còn thông. |
+| Nếu giá ETH tăng mạnh thì sao? | Vị thế an toàn hơn, người dùng mint thêm để đòn bẩy, cung MyUSD tăng và bị bán ra, giá xuống dưới 1 USD. Cần tăng lãi vay, đúng như `yarn simulate` cho thấy. |
+| Stablecoin khác CBDC thế nào? | CBDC do ngân hàng trung ương phát hành, là nợ của ngân hàng trung ương. Stablecoin do công ty tư nhân hoặc giao thức phát hành. |
+| Có stablecoin neo vàng không? | Có: PAXG (Paxos) và XAUT (Tether Gold), mỗi token tương ứng khoảng 1 ounce vàng. |
+| Blacklist có trái tinh thần phi tập trung không? | Đó là đánh đổi pháp lý. Circle đã đóng băng USDC trong các địa chỉ Tornado Cash sau lệnh trừng phạt của OFAC (8/2022). MyUSD không ai đóng băng được, nhưng cũng không ai lấy lại được tiền bị hack. |
+| Làm sao biết USDT đủ dự trữ? | Tether có báo cáo xác nhận (attestation) hằng quý của BDO, không phải kiểm toán đầy đủ. Circle công bố hằng tuần, có xác nhận hằng tháng. Chuỗi không kiểm chứng được tiền trong ngân hàng: vẫn phải tin. |
+| DAI dùng USDC qua PSM thì còn phi tập trung không? | Chỉ một phần. PSM giữ peg tốt nhưng DAI phụ thuộc USDC; DAI mất peg theo USDC tháng 3/2023. |
+| Nhóm có deploy lên mạng thật không? | Chưa. Toàn bộ demo chạy trên chain local (anvil) để tái hiện được. Script `yarn demo:live` chỉ *đọc* dữ liệu thật trên Ethereum mainnet. |
+
+Nguồn bổ sung: Sky docs — OSM (`hop` = 1 giờ), <https://developers.sky.money/protocol/core/osm/>; MIP45 Liquidations 2.0, <https://mips.makerdao.com/mips/details/MIP45>; Maker governance manual — PSM, <https://github.com/makerdao/governance-manual/blob/main/module-index/module-psm.md>.
+
 # Nguồn
 
 - Quy mô stablecoin, cung theo chain: DefiLlama, <https://defillama.com/stablecoins> (16/12/2026); dữ liệu mainnet do `yarn demo:live` đọc trực tiếp (16/12/2026, file `evidence/06-live-mainnet.log`).
