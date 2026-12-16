@@ -7,13 +7,14 @@
 | File / thư mục | Nội dung | Ai dùng |
 |:--|:--|:--|
 | [`Seminar-QA.md`](Seminar-QA.md) / `.pdf` | 15 câu hỏi của nhóm sắp theo thứ tự logic, câu trả lời có nguồn, câu hỏi phản biện | Chí Quốc, cả nhóm (nội dung slide) |
-| [`Slides.pdf`](Slides.pdf) (nguồn `Slides.html`) | 20 slide 16:9 theo đúng mạch Q&A, có ảnh demo | Trình chiếu; có thể import vào Canva |
+| [`Slides.pptx`](Slides.pptx) / [`Slides.pdf`](Slides.pdf) | 22 slide 16:9 theo mạch Q&A: biểu đồ gốc, ảnh demo, ghi chú thuyết trình (speaker notes) tiếng Việt | Trình chiếu; mở bằng PowerPoint/Keynote/Google Slides hoặc import vào Canva |
 | [`DEMO.md`](DEMO.md) / `.pdf` | Kịch bản demo khoảng 7 phút: lệnh, lời nói, xử lý sự cố | Người demo |
 | [`Report.md`](Report.md) / [`Report.pdf`](Report.pdf) | Báo cáo nhóm 11 trang (giới hạn 20) | Nộp Moodle |
 | [`challenge-stablecoins/`](challenge-stablecoins) | Mã nguồn: Scaffold-ETH 2 + Foundry | Demo, nộp |
 | `evidence/` | Log terminal, ảnh giao diện, dữ liệu mainnet | Bằng chứng |
 | `figures/` | Sơ đồ kiến trúc và trình tự (nguồn `.mmd`) | Báo cáo, slide |
 | `tools/build-pdf.sh` | Dựng lại PDF: `tools/build-pdf.sh Report.md` | |
+| `tools/pptx/` | Dựng lại slide: `cd tools/pptx && npm install && node build.js` | |
 
 ## Mã nguồn
 
