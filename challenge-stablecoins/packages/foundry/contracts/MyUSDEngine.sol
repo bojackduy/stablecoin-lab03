@@ -134,6 +134,7 @@ contract MyUSDEngine is Ownable {
 
     function mintMyUSD(uint256 mintAmount) public {
         if (mintAmount == 0) revert Engine__InvalidAmount();
+        _accrueInterest(); // lock in interest so far before the share supply changes
 
         uint256 shares = _getMyUSDToShares(mintAmount);
         s_userDebtShares[msg.sender] += shares;
@@ -159,6 +160,7 @@ contract MyUSDEngine is Ownable {
 
     // Checkpoint 6: Repaying Debt & Withdrawing Collateral
     function repayUpTo(uint256 amount) public {
+        _accrueInterest();
         uint256 amountInShares = _getMyUSDToShares(amount);
 
         // Over-paying is allowed: cap at the full current debt (interest keeps accruing while the tx is pending)
@@ -205,6 +207,7 @@ contract MyUSDEngine is Ownable {
 
     function liquidate(address user) external {
         if (!isLiquidatable(user)) revert Engine__NotLiquidatable();
+        _accrueInterest();
 
         uint256 userDebtValue = getCurrentDebtValue(user);
         uint256 userCollateral = s_userCollateral[user];

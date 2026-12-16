@@ -19,7 +19,12 @@
     "lint": "make lint",
     "simulate": "node scripts-js/simulate/marketSimulator.js",
     "test": "forge test",
-    "verify": "node scripts-js/verify.js"
+    "verify": "node scripts-js/verify.js",
+    "demo:seed": "node scripts-js/ext/seed.js",
+    "demo:crash": "node scripts-js/ext/crash.js",
+    "demo:status": "node scripts-js/ext/status.js",
+    "demo:live": "node scripts-js/ext/liveStablecoins.js",
+    "test:ext": "forge test --match-contract Extension -vv"
   },
   "dependencies": {
     "blessed": "~0.1.81",

@@ -3,6 +3,7 @@ pragma solidity ^0.8.19;
 
 import "./DeployHelpers.s.sol";
 import { DeployMyUSD } from "./DeployMyUSD.s.sol";
+import { DeployFiatUSD } from "./DeployFiatUSD.s.sol";
 
 /**
  * @notice Main deployment script for all contracts
@@ -18,6 +19,10 @@ contract DeployScript is ScaffoldETHDeploy {
     
     DeployMyUSD deployMyUSD = new DeployMyUSD();
     deployMyUSD.run();
+
+    // [Extension] USDC/USDT-style fiat-backed coin, for comparison on /debug
+    DeployFiatUSD deployFiatUSD = new DeployFiatUSD();
+    deployFiatUSD.run();
 
 
     // Deploy another contract

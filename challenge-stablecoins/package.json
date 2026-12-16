@@ -49,7 +49,12 @@
     "vercel": "yarn workspace @se-2/nextjs vercel",
     "vercel:login": "yarn workspace @se-2/nextjs vercel:login",
     "vercel:yolo": "yarn workspace @se-2/nextjs vercel:yolo",
-    "verify": "yarn foundry:verify"
+    "verify": "yarn foundry:verify",
+    "demo:seed": "yarn workspace @se-2/foundry demo:seed",
+    "demo:crash": "yarn workspace @se-2/foundry demo:crash",
+    "demo:status": "yarn workspace @se-2/foundry demo:status",
+    "demo:live": "yarn workspace @se-2/foundry demo:live",
+    "test:ext": "yarn workspace @se-2/foundry test:ext"
   },
   "resolutions": {
     "@coinbase/cdp-sdk": "1.52.0"

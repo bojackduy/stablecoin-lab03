@@ -13,7 +13,8 @@ import {
   YAxis,
 } from "recharts";
 import { formatEther } from "viem";
-import { useScaffoldEventHistory, useScaffoldReadContract } from "~~/hooks/scaffold-eth";
+import { useScaffoldEventHistory } from "~~/hooks/scaffold-eth";
+import { useEthUsdHistory } from "~~/hooks/useEthUsdHistory";
 import { formatDisplayValue } from "~~/utils/helpers";
 
 const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
@@ -65,10 +66,8 @@ const SupplyGraph = () => {
   const isDarkMode = resolvedTheme === "dark";
   const strokeColor = isDarkMode ? "#ffffff" : "#000000";
 
-  const { data: ethPrice } = useScaffoldReadContract({
-    contractName: "Oracle",
-    functionName: "getETHUSDPrice",
-  });
+  // [Extension] the DEX was seeded with (deploy-time ETH price x 1e7) MyUSD; ETH/USD can change later
+  const { initialPrice: ethPrice } = useEthUsdHistory();
 
   const initialDexSupply = Number(formatEther(ethPrice ? ethPrice * 10000000n : 0n));
 

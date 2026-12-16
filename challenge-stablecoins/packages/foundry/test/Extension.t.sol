@@ -291,6 +291,21 @@ contract ExtensionTest is Test {
         assertFalse(s.engine.isLiquidatable(makeAddr("nobody")));
     }
 
+    /// AGENTS.md: interest must be accrued at the start of mint/repay/liquidate.
+    /// Bob borrows 100 at 10%/yr. After 1 year Alice borrows (this accrues), after 2 years Bob owes
+    /// 100 * 1.1 * 1.1 = 121 (compounded at each interaction), not 120 (simple interest since t0).
+    function test_G_InterestCompoundsAtEachInteraction() public {
+        System memory s = _deploy(false);
+        s.rateController.setBorrowRate(1000); // 10%
+        _openPosition(s, bob, 1 ether, 100 ether);
+        vm.warp(block.timestamp + 365 days);
+        _openPosition(s, alice, 1 ether, 100 ether); // triggers _accrueInterest
+        vm.warp(block.timestamp + 365 days);
+        uint256 bobDebt = s.engine.getCurrentDebtValue(bob);
+        console2.log(string.concat("Bob's debt after 2 years: ", _usd(bobDebt)));
+        assertApproxEqAbs(bobDebt, 121 ether, 0.01 ether);
+    }
+
     // -------------------------------------------------- E. FiatUSD (USDC/USDT)
 
     function test_E_FiatUSD_IssuerLifecycle() public {

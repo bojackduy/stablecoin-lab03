@@ -57,7 +57,9 @@ contract DeployMyUSD is ScaffoldETHDeploy {
         // `yarn chain` boots anvil with --balance 100_000_000_000 so the deployer
         // has enough real ETH to fund a deep DEX and a large collateral position.
         if (block.chainid == 31337) {
-            uint256 ethCollateralAmount = 3e7 ether;
+            // [Extension] 1e8 ETH (1000%) instead of 3e7 (300%) so the protocol LP stays safe
+            // during the price-crash demo (yarn demo:crash) and only the demo users get liquidated.
+            uint256 ethCollateralAmount = 1e8 ether;
             uint256 ethDEXAmount = 1e7 ether;
             uint256 myUSDAmount = DEFAULT_ETH_PRICE * 1e7;
 

@@ -3,7 +3,8 @@ import TooltipInfo from "./TooltipInfo";
 import { useTheme } from "next-themes";
 import { Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { formatEther } from "viem";
-import { useScaffoldEventHistory, useScaffoldReadContract } from "~~/hooks/scaffold-eth";
+import { useScaffoldEventHistory } from "~~/hooks/scaffold-eth";
+import { useEthUsdHistory } from "~~/hooks/useEthUsdHistory";
 
 const PriceGraph = () => {
   const [showRates, setShowRates] = useState(false);
@@ -14,11 +15,8 @@ const PriceGraph = () => {
   const redColor = "#bf212f";
   const greenColor = "#82ca9d";
 
-  const { data: ethPrice } = useScaffoldReadContract({
-    contractName: "Oracle",
-    functionName: "getETHUSDPrice",
-  });
-  const ethPriceInUSD = Number(formatEther(ethPrice || 0n));
+  // [Extension] ETH/USD can change, so use the price valid at each event instead of today's price
+  const { events: ethUsdEvents, priceAt: ethUsdAt, isLoading: isEthUsdLoading } = useEthUsdHistory();
 
   const { data: priceEvents, isLoading: isPriceLoading } = useScaffoldEventHistory({
     contractName: "DEX",
@@ -51,6 +49,7 @@ const PriceGraph = () => {
     isPriceLoading ||
     isBorrowRateLoading ||
     isSavingsRateLoading ||
+    isEthUsdLoading ||
     !priceEvents ||
     !borrowRateUpdatedEvents ||
     !savingsRateUpdatedEvents;
@@ -59,21 +58,35 @@ const PriceGraph = () => {
     ...(priceEvents || []),
     ...(borrowRateUpdatedEvents || []),
     ...(savingsRateUpdatedEvents || []),
+    ...(ethUsdEvents || []),
   ];
-  const sortedEvents = combinedEvents.sort((a, b) => Number(a.blockNumber - b.blockNumber));
+  const sortedEvents = combinedEvents.sort(
+    (a, b) => Number(a.blockNumber - b.blockNumber) || Number(a.logIndex) - Number(b.logIndex),
+  );
 
   type DataPoint = {
     blockNumber: number;
     price: number;
     borrowRate: number;
     savingsRate: number;
+    dexPrice: number; // last ETH/MyUSD seen on the DEX
   };
 
+  // MyUSD price in USD = (USD per ETH) / (MyUSD per ETH on the DEX)
   const priceData = sortedEvents.reduce<DataPoint[]>((acc, event, idx) => {
-    const price =
-      event?.eventName === "PriceUpdated" ? 1 / (Number(formatEther(event?.args?.price || 0n)) / ethPriceInUSD) : 0;
-    const borrowRate = event?.eventName === "BorrowRateUpdated" ? Number(event?.args?.newRate || 0n) / 100 : -1;
-    const savingsRate = event?.eventName === "SavingsRateUpdated" ? Number(event?.args?.newRate || 0n) / 100 : -1;
+    let price = 0;
+    let dexPrice = acc[idx - 1]?.dexPrice || 0;
+    if (event?.eventName === "PriceUpdated") {
+      dexPrice = Number(formatEther((event.args as { price?: bigint }).price || 0n));
+      const ethUsd = Number(formatEther(ethUsdAt(event.blockNumber, Number(event.logIndex)) || 0n));
+      price = ethUsd / dexPrice;
+    } else if (event?.eventName === "ETHUSDPriceUpdated" && dexPrice > 0) {
+      // the feed moved but the DEX has not been arbitraged yet -> momentary depeg
+      price = Number(formatEther((event.args as { newPrice?: bigint }).newPrice || 0n)) / dexPrice;
+    }
+    const newRate = (event?.args as { newRate?: bigint })?.newRate || 0n;
+    const borrowRate = event?.eventName === "BorrowRateUpdated" ? Number(newRate) / 100 : -1;
+    const savingsRate = event?.eventName === "SavingsRateUpdated" ? Number(newRate) / 100 : -1;
 
     const prevPrice = acc[idx - 1]?.price || 1;
     const prevBorrowRate = acc[idx - 1]?.borrowRate || 0;
@@ -86,6 +99,7 @@ const PriceGraph = () => {
         price: price && Number.isFinite(price) ? price : prevPrice,
         borrowRate: borrowRate >= 0 && Number.isFinite(borrowRate) ? borrowRate : prevBorrowRate,
         savingsRate: savingsRate >= 0 && Number.isFinite(savingsRate) ? savingsRate : prevSavingsRate,
+        dexPrice,
       },
     ];
   }, []);
