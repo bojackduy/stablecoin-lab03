@@ -54,7 +54,8 @@
     "demo:crash": "yarn workspace @se-2/foundry demo:crash",
     "demo:status": "yarn workspace @se-2/foundry demo:status",
     "demo:live": "yarn workspace @se-2/foundry demo:live",
-    "test:ext": "yarn workspace @se-2/foundry test:ext"
+    "test:ext": "yarn workspace @se-2/foundry test:ext",
+    "demo:reset": "yarn deploy && yarn demo:seed"
   },
   "resolutions": {
     "@coinbase/cdp-sdk": "1.52.0"
