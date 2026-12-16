@@ -1,0 +1,64 @@
+No files changed, compilation skipped
+
+Ran 9 tests for test/Extension.t.sol:ExtensionTest
+[PASS] test_A_EthCrash_LiquidationKeepsSystemSolvent() (gas: 1889219)
+Logs:
+  == A. ETH/USD drops 2000 -> 1500 (-25%) ==
+  Before:
+     Alice: collateral 10.00 ETH (= $19980.01), debt 12000.00 MyUSD, ratio 166.50%
+     Bob  : collateral 10.00 ETH (= $19980.01), debt 8000.00 MyUSD, ratio 249.75%
+  Arbitrage: keeper sold 154.70 ETH -> 267949.19 MyUSD
+  DEX price now: 1498.70 MyUSD per ETH
+  After crash:
+     Alice: collateral 10.00 ETH (= $14987.02), debt 12000.00 MyUSD, ratio 124.89%  <-- LIQUIDATABLE
+     Bob  : collateral 10.00 ETH (= $14987.02), debt 8000.00 MyUSD, ratio 187.33%
+  Liquidation: keeper burned 12000.00 MyUSD, received 8.80 ETH (= $13199.99) -> profit $1199.99
+     Alice: collateral 1.19 ETH (= $1787.02), debt 0.00 MyUSD, ratio inf
+
+[PASS] test_B_GapDownCrash_CreatesBadDebt() (gas: 1267579)
+Logs:
+  == B. ETH gaps down 2000 -> 1200 (-40%) before any liquidator can act ==
+     Alice: collateral 10.00 ETH (= $19980.01), debt 13000.00 MyUSD, ratio 153.69%
+  DEX price now: 1199.07
+     Alice: collateral 10.00 ETH (= $11990.71), debt 13000.00 MyUSD, ratio 92.23%  <-- LIQUIDATABLE
+  Bad debt (MyUSD not backed by anything): $1009.28
+  If someone liquidates anyway: pays $13000.00, gets $11990.71 -> loses $1009.28
+  => rational liquidators stay away; the protocol is left holding the loss (cf. Maker, 12 Mar 2020)
+
+[PASS] test_C_SpotPriceOracle_IsManipulable() (gas: 1074171)
+Logs:
+  == C. Oracle = DEX spot price (as in the challenge) ==
+  Attacker dumped 125.08 ETH; DEX price now 1578.59
+  Liquidated the whale at the manipulated price!
+  Attacker profit in ONE transaction sequence: 19393 finney (1e-3 ETH)
+     Whale: collateral 18.47 ETH (= $32717.01), debt 0.00 MyUSD, ratio inf
+
+[PASS] test_D2_FeedOracle_RejectsStalePrice() (gas: 94855)
+[PASS] test_D_FeedOracle_BlocksManipulation() (gas: 1019504)
+Logs:
+  == D. Same attack, engine uses FeedOracle (Chainlink-style, valued at $1 target) ==
+  Attacker dumped 125.08 ETH; DEX price now 1578.59
+  liquidate() reverted: Engine__NotLiquidatable
+  Attacker result: 0 finney
+     Whale: collateral 100.00 ETH (= $200000.00), debt 117000.00 MyUSD, ratio 170.94%
+
+[PASS] test_E2_FiatUSD_CompromisedMinterIsCapped() (gas: 307312)
+Logs:
+  Compromised minter key: at most 5,000,000 fUSD minted, then frozen and burned by the issuer
+
+[PASS] test_E_FiatUSD_IssuerLifecycle() (gas: 838044)
+Logs:
+  == E. FiatUSD: a USDC/USDT-style coin ==
+  Alice deposited $1000 -> supply 1000 fUSD, fully backed: true
+  Bob redeemed $400 -> supply 600 fUSD
+  Hacker blacklisted, 100 fUSD frozen then destroyed -> supply 500
+  Issuer paused/unpaused all transfers: centralised power MyUSD does not have
+
+[PASS] test_F_IsLiquidatable_UserWithoutDebt_ReturnsFalse() (gas: 482876)
+[PASS] test_G_InterestCompoundsAtEachInteraction() (gas: 884250)
+Logs:
+  Bob's debt after 2 years: 120.99
+
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 3.01ms (15.85ms CPU time)
+
+Ran 1 test suite in 5.35ms (3.01ms CPU time): 9 tests passed, 0 failed, 0 skipped (9 total tests)

@@ -1,0 +1,35 @@
+flowchart TB
+  subgraph ACT[Tác nhân]
+    direction LR
+    U([Người dùng])
+    L([Người thanh lý])
+    RC[RateController]
+  end
+  subgraph CORE[Hệ thống MyUSD của challenge]
+    direction LR
+    S[MyUSDStaking<br/>lãi tiết kiệm]
+    E[MyUSDEngine<br/>150% · thưởng 10%<br/>lãi theo debt shares]
+    O[Oracle]
+    T[MyUSD ERC-20]
+    D[DEX ETH/MyUSD<br/>x·y=k]
+  end
+  subgraph EXT[Phần mở rộng của nhóm]
+    direction LR
+    B[Bot arbitrage + thanh lý<br/>yarn demo:crash]
+    F[FeedOracle<br/>kiểu Chainlink]
+    FU[FiatUSD<br/>kiểu USDC/USDT]
+  end
+  U -- "addCollateral · mintMyUSD<br/>repayUpTo · withdrawCollateral" --> E
+  L -- liquidate --> E
+  RC -- setBorrowRate --> E
+  RC -- setSavingsRate --> S
+  E -- "mintTo · burnFrom" --> T
+  S -- "stake · withdraw" --> T
+  E -- getETHMyUSDPrice --> O
+  O -- currentPrice --> D
+  B -- "setETHUSDPrice" --> O
+  B -- swap --> D
+  B -- liquidate --> E
+  F -. "thay Oracle (test D)" .-> E
+  classDef ext fill:#fff3cd,stroke:#b58900
+  class B,F,FU ext

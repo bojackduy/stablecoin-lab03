@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Stablecoins — Seminar Lab 03</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Helvetica Neue", Arial, sans-serif; color: #14212b; background: #fff; }
+  section { width: 1280px; height: 720px; padding: 56px 72px 48px; position: relative; overflow: hidden; page-break-after: always; break-after: page; background: #fbfdfd; }
+  section::after { content: attr(data-n); position: absolute; right: 36px; bottom: 22px; font-size: 16px; color: #8aa; }
+  .tag { display: inline-block; font-size: 15px; font-weight: 700; letter-spacing: .06em; color: #0f766e; text-transform: uppercase; margin-bottom: 6px; }
+  h1 { font-size: 46px; margin: 0 0 22px; color: #0b3b38; line-height: 1.15; }
+  h2 { font-size: 38px; margin: 0 0 20px; color: #0b3b38; line-height: 1.15; }
+  p, li { font-size: 25px; line-height: 1.38; margin: 0 0 10px; }
+  ul { margin: 0; padding-left: 28px; }
+  li { margin-bottom: 12px; }
+  b, strong { color: #0f766e; }
+  .muted { color: #5b6b73; }
+  .small { font-size: 18px; }
+  .src { position: absolute; left: 72px; bottom: 20px; font-size: 13px; color: #8a9aa2; max-width: 1050px; }
+  table { border-collapse: collapse; width: 100%; font-size: 21px; }
+  th, td { border-bottom: 1px solid #d5e3e1; padding: 9px 10px; text-align: left; vertical-align: top; }
+  th { color: #0f766e; font-size: 18px; text-transform: uppercase; letter-spacing: .03em; border-bottom: 2px solid #0f766e; }
+  code { font-family: Menlo, monospace; font-size: .86em; background: #e9f3f2; padding: 1px 6px; border-radius: 4px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
+  .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+  .card { background: #fff; border: 1px solid #d5e3e1; border-radius: 14px; padding: 20px 22px; }
+  .card h3 { margin: 0 0 8px; font-size: 24px; color: #0b3b38; }
+  .card p { font-size: 20px; }
+  .big { font-size: 64px; font-weight: 800; color: #0f766e; line-height: 1; }
+  .demo { position: absolute; top: 40px; right: 64px; background: #b45309; color: #fff; font-weight: 800; font-size: 18px; padding: 8px 16px; border-radius: 8px; letter-spacing: .04em; }
+  img.fig { display: block; max-width: 100%; max-height: 520px; margin: 0 auto; border-radius: 8px; }
+  .term { background: #0d1b1e; color: #d7f5ef; font-family: Menlo, monospace; font-size: 17px; line-height: 1.5; padding: 18px 22px; border-radius: 10px; white-space: pre; }
+  .term .y { color: #ffd479; } .term .r { color: #ff8a80; } .term .g { color: #9be9a8; }
+  .title { background: linear-gradient(135deg, #0b3b38 0%, #0f766e 100%); color: #fff; }
+  .title h1 { color: #fff; font-size: 64px; margin-top: 120px; }
+  .title p { color: #d6f1ee; font-size: 28px; }
+  .title::after { color: #9fd3cd; }
+  .ok { color: #15803d; font-weight: 700; } .bad { color: #b91c1c; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<section class="title" data-n="1">
+  <div class="tag" style="color:#9fe7dd">Seminar Lab 03 · Blockchain và ứng dụng · 17/12/2026</div>
+  <h1>Stablecoins<br>Tự xây một đồng 1 USD</h1>
+  <p>MyUSD (Speedrun Ethereum #7) + phần mở rộng: giá ETH sụp, oracle bị thao túng, USDT/USDC từ bên trong</p>
+  <p class="small" style="margin-top:60px;color:#bfe6e1">Nhóm: Khoa · Chí Quốc · Khánh · Duy</p>
+</section>
+
+<section data-n="2">
+  <div class="tag">Mạch trình bày</div>
+  <h2>15 câu hỏi nhóm tự đặt ra, theo 4 phần</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr; gap:24px">
+    <div class="card"><h3>1. Khái niệm</h3><p>Stablecoin là gì? Có mấy loại? Collateral là gì?</p></div>
+    <div class="card"><h3>2. Tự xây một stablecoin <span style="color:#b45309">· demo</span></h3><p>MyUSD hoạt động thế nào, giữ giá 1 USD ra sao, giá ETH sụp thì sao, khi nào thì sập?</p></div>
+    <div class="card"><h3>3. USDT/USDC ngoài đời</h3><p>Đọc smart contract, cung tăng giảm, Ethereum sập, đợt "AI phá chữ ký" 12/2026</p></div>
+    <div class="card"><h3>4. Pháp lý và Việt Nam</h3><p>Ai được phát hành? Euro thì sao? Mua ở đâu cho rẻ? VNDC?</p></div>
+  </div>
+</section>
+
+<section data-n="3">
+  <div class="tag">Q1 · Khái niệm</div>
+  <h2>Stablecoin là gì, vì sao cần?</h2>
+  <div class="grid">
+    <ul>
+      <li>Token giữ giá ổn định quanh một tài sản, thường là <b>1 USD</b></li>
+      <li>Crypto dao động mạnh: BTC giảm khoảng <b>−30%</b> trong 3–5/12/2026</li>
+      <li>Cần một đơn vị ổn định để <b>định giá, thanh toán, vay, giữ tiền</b> trên chuỗi mà không rút về ngân hàng</li>
+    </ul>
+    <div>
+      <div class="card" style="margin-bottom:16px"><div class="big">278 tỷ USD</div><p class="muted">tổng stablecoin, 16/12/2026</p></div>
+      <div class="g3" style="grid-template-columns:1fr 1fr">
+        <div class="card"><div class="big" style="font-size:44px">172 tỷ</div><p class="muted">USDT</p></div>
+        <div class="card"><div class="big" style="font-size:44px">69 tỷ</div><p class="muted">USDC</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="src">Nguồn: DefiLlama stablecoins (16/12/2026); ForkLog 12/12/2026</div>
+</section>
+
+<section data-n="4">
+  <div class="tag">Q2 · Khái niệm</div>
+  <h2>Bốn loại — khác nhau ở câu hỏi "ai bảo đảm 1 USD?"</h2>
+  <table>
+    <tr><th>Loại</th><th>Ví dụ</th><th>Cơ chế</th><th>Phải tin ai</th></tr>
+    <tr><td><b>Tiền pháp định</b></td><td>USDT, USDC, EURC</td><td>Công ty giữ tiền mặt, tín phiếu; đổi 1:1</td><td>Công ty phát hành, ngân hàng, kiểm toán</td></tr>
+    <tr><td><b>Thế chấp crypto</b></td><td>DAI, LUSD, RAI, <b>MyUSD</b></td><td>Khóa ETH lớn hơn khoản nợ; lãi suất, thanh lý</td><td>Code, oracle, người thanh lý</td></tr>
+    <tr><td><b>Thuật toán</b></td><td>UST (sập 5/2022)</td><td>Đốt/đúc với token thứ hai</td><td>Niềm tin thị trường</td></tr>
+    <tr><td><b>Delta-neutral</b></td><td>USDe</td><td>Giữ crypto + short phái sinh</td><td>Sàn phái sinh</td></tr>
+  </table>
+</section>
+
+<section data-n="5">
+  <div class="tag">Q3 · Khái niệm</div>
+  <h2>Collateral là gì? Vì sao phải trên 100%?</h2>
+  <div class="grid">
+    <ul>
+      <li><b>Collateral</b> = tài sản khóa lại để bảo đảm khoản nợ</li>
+      <li>ETH có thể giảm 20–40% trong vài ngày nên cần <b>vùng đệm</b></li>
+      <li>MyUSD: <b>150%</b>. Khóa 1.500 USD ETH thì mint tối đa 1.000 MyUSD</li>
+      <li>Thực tế: Sky/Maker ETH-A 145% · Liquity 110% (thanh lý nhanh hơn)</li>
+    </ul>
+    <div class="card">
+      <h3>Đánh đổi</h3>
+      <p>Tỷ lệ <b>cao</b> → an toàn, tốn vốn</p>
+      <p>Tỷ lệ <b>thấp</b> → hiệu quả vốn, cần thanh lý cực nhanh</p>
+      <p class="muted small" style="margin-top:14px">Dưới 150% thì <b>bất kỳ ai</b> cũng được thanh lý vị thế và nhận thưởng 10%</p>
+    </div>
+  </div>
+  <div class="src">Nguồn: info.skyeco.com/collateral/core; docs.liquity.org</div>
+</section>
+
+<section data-n="6">
+  <div class="tag">Q4 · Tự xây stablecoin</div>
+  <h2>Có tự xây được không? Được — MyUSD</h2>
+  <img class="fig" src="figures/architecture.png" style="max-height:540px">
+</section>
+
+<section data-n="7">
+  <div class="tag">Q5 · Giữ giá</div>
+  <h2>Giữ 1 USD = cân bằng động, không phải neo cứng</h2>
+  <div class="grid">
+    <div>
+      <table>
+        <tr><th>Đòn bẩy</th><th>Tác động</th></tr>
+        <tr><td><b>Lãi vay</b> ↑</td><td>Mint đắt hơn → trả nợ → cung ↓ → giá ↑</td></tr>
+        <tr><td><b>Lãi tiết kiệm</b> ↑</td><td>Mua MyUSD để gửi → cầu ↑ → giá ↑</td></tr>
+        <tr><td><b>Arbitrage</b></td><td>&lt; 1 USD: mua rẻ trả nợ · &gt; 1 USD: mint rồi bán</td></tr>
+      </table>
+    </div>
+    <ul>
+      <li>Ràng buộc: <b>lãi vay ≥ lãi tiết kiệm</b>, vì lãi trả cho người gửi đến từ người vay</li>
+      <li>Lãi tính theo <b>debt shares</b>: chỉ cập nhật một tỷ giá chung, O(1) gas (giống Aave/Compound)</li>
+    </ul>
+  </div>
+</section>
+
+<section data-n="8">
+  <div class="demo">DEMO 1</div>
+  <div class="tag">Demo · trạng thái ban đầu</div>
+  <h2>3 người dùng · 1 MyUSD = 1,00000 USD</h2>
+  <img class="fig" src="evidence/ui-01-dashboard-before-crash.png" style="max-height:520px">
+</section>
+
+<section data-n="9">
+  <div class="demo">DEMO 2</div>
+  <div class="tag">Q6 · Giá ETH thay đổi thì sao?</div>
+  <h2>Lab: ETH/USD cố định. Thực tế: cần oracle</h2>
+  <div class="grid" style="grid-template-columns: 1.15fr 1fr">
+    <div class="term"><span class="y">$ yarn demo:crash 1700</span>
+[feed] ETH/USD 2,000.00 -> 1,700.00
+[feed] 1 MyUSD now trades at <span class="r">$0.8500</span>
+[arb]  sold 846,522.89 ETH for MyUSD
+[arb]  1 MyUSD = <span class="g">$1.0000</span>
+[bot]  LIQUIDATED Carol: repaid 12,500
+       seized 8.09 ETH (= 13,749.90)
+       -> profit <span class="g">1,249.90</span></div>
+    <ul>
+      <li>Giá feed đổi, DEX chưa biết → <b>mất peg tạm thời</b></li>
+      <li>Arbitrage kéo DEX về giá thật → <b>1 USD</b></li>
+      <li>Carol 160% → 136% → bị thanh lý, người thanh lý <b>lãi 10%</b></li>
+      <li>Carol vẫn giữ 1,91 ETH và 12.500 MyUSD</li>
+    </ul>
+  </div>
+</section>
+
+<section data-n="10">
+  <div class="demo">DEMO 4</div>
+  <div class="tag">Q7 · Khi nào thì sập?</div>
+  <h2>Giá rơi nhanh hơn thanh lý → <span class="bad">nợ xấu</span></h2>
+  <div class="grid">
+    <div>
+      <div class="term"><span class="y">$ yarn demo:crash 950</span>   <span class="muted"># −44% một bước</span>
+[bot] LIQUIDATED Alice  -> profit 666.62
+[bot] Bob <span class="r">BAD DEBT</span>: collateral 9,500
+      &lt; debt 10,000 -> skip (would lose 500)</div>
+      <p class="small" style="margin-top:14px">500 MyUSD đang lưu hành mà <b>không có gì bảo chứng</b></p>
+    </div>
+    <table>
+      <tr><th>Khi nào</th><th>Sự kiện</th></tr>
+      <tr><td>3/2020</td><td>DAI Black Thursday: nợ xấu khoảng 5,7 triệu, phải in MKR</td></tr>
+      <tr><td>5/2022</td><td>UST còn khoảng 0,15–0,25 USD</td></tr>
+      <tr><td>3/2023</td><td>USDC 0,87 USD (SVB giữ 3,3 tỷ)</td></tr>
+      <tr><td>10/2025</td><td>USDe 0,65 USD trên Binance</td></tr>
+    </table>
+  </div>
+  <div class="src">Nguồn: Linum Labs 2020; NBER w30256; Circle 3/2023; CoinDesk 11/10/2025</div>
+</section>
+
+<section data-n="11">
+  <div class="tag">Demo · sau hai cú sụt</div>
+  <h2>Bob 95% (đỏ) · giá mất peg 2 lần rồi hồi về 1</h2>
+  <img class="fig" src="evidence/ui-03-dashboard-after-950.png" style="max-height:520px">
+</section>
+
+<section data-n="12">
+  <div class="demo">DEMO 3</div>
+  <div class="tag">Mở rộng · tấn công oracle</div>
+  <h2>Oracle = giá DEX tức thời → bị thao túng</h2>
+  <table>
+    <tr><th></th><th>Test C · oracle = giá DEX</th><th>Test D · FeedOracle (kiểu Chainlink)</th></tr>
+    <tr><td>Cá voi 100 ETH, vay 117k</td><td>171%, an toàn</td><td>171%, an toàn</td></tr>
+    <tr><td>Kẻ tấn công bán 125 ETH</td><td>Giá DEX 2.000 → 1.579</td><td>Giá DEX cũng giảm</td></tr>
+    <tr><td><code>liquidate(whale)</code></td><td class="bad">Thành công</td><td class="ok">Revert NotLiquidatable</td></tr>
+    <tr><td>Lãi của kẻ tấn công</td><td class="bad">+19,4 ETH</td><td class="ok">0</td></tr>
+  </table>
+  <p class="small" style="margin-top:18px">Thực tế: nhiều nguồn giá, độ trễ 1 giờ (Maker OSM), TWAP, từ chối giá cũ</p>
+</section>
+
+<section data-n="13">
+  <div class="demo">DEMO 5</div>
+  <div class="tag">Q8 · Đọc contract USDT/USDC</div>
+  <h2>Không có giá, không có thế chấp — chỉ có quyền admin</h2>
+  <table>
+    <tr><th>Quyền</th><th>USDT</th><th>USDC</th><th>FiatUSD (demo)</th></tr>
+    <tr><td>Phát hành / thu hồi</td><td><code>issue</code> / <code>redeem</code></td><td><code>mint</code> (allowance) / <code>burn</code></td><td>✓</td></tr>
+    <tr><td>Chặn địa chỉ</td><td><code>addBlackList</code></td><td><code>blacklist</code></td><td>✓</td></tr>
+    <tr><td>Xóa tiền bị chặn</td><td><code>destroyBlackFunds</code></td><td>không có</td><td>✓</td></tr>
+    <tr><td>Dừng mọi chuyển khoản</td><td><code>pause</code></td><td><code>pause</code></td><td>✓</td></tr>
+    <tr><td>Nâng cấp logic</td><td><code>deprecate</code></td><td>proxy <code>upgradeTo</code></td><td>—</td></tr>
+  </table>
+  <p class="small" style="margin-top:14px">Giá 1 USD đến từ <b>lời hứa đổi 1:1 ngoài chuỗi</b>. Khóa minter bị lộ → chỉ mint được tới allowance, rồi bị chặn và xóa (test E2)</p>
+</section>
+
+<section data-n="14">
+  <div class="demo">DEMO 6</div>
+  <div class="tag">Q9 · Cung USDC có giảm không?</div>
+  <h2>Có — mint khi nạp, burn khi rút hoặc chuyển chain</h2>
+  <div class="grid" style="grid-template-columns:1.2fr 1fr">
+    <div class="term"><span class="y">$ yarn demo:live 8</span>   <span class="muted"># mainnet, 16/12/2026</span>
+USDC totalSupply on Ethereum: <span class="g">46,406,763,382</span>
+USDT totalSupply on Ethereum: <span class="g">80,281,603,380</span>
+
+Last 8 hours        minted        burned
+USDC  1355 tx   <span class="g">+403,695,832</span>   <span class="r">-160,325,506</span>
+USDT     0 tx             0             0</div>
+    <ul>
+      <li>Rút USD → issuer <b>burn</b> → cung giảm</li>
+      <li>Circle CCTP: <b>burn</b> ở chain nguồn, <b>mint</b> ở chain đích</li>
+      <li>USDT: 30 ngày qua giảm khoảng 3,1 tỷ USD</li>
+    </ul>
+  </div>
+  <div class="src">Đọc trực tiếp contract qua RPC công khai (chỉ đọc); DefiLlama 16/12/2026</div>
+</section>
+
+<section data-n="15">
+  <div class="tag">Q10 · Q11</div>
+  <h2>Ethereum sập? AI phá chữ ký?</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Nếu Ethereum sập hoặc tách chain</h3>
+      <p>USDC/USDT chạy trên nhiều chain. Với đồng fiat-backed, <b>công ty phát hành chọn bản thật</b>: The Merge 2022, Circle và Tether chỉ công nhận chain PoS.</p>
+      <p>DAI: thế chấp nằm trên Ethereum → <b>Emergency Shutdown</b>: đóng băng giá, đổi DAI lấy thế chấp.</p>
+    </div>
+    <div class="card">
+      <h3>Đợt "AI phá chữ ký" 12/2026</h3>
+      <p>NSA kêu gọi chuyển sang mật mã hậu lượng tử (2/12); BTC 59k → 40,8k USD.</p>
+      <p><b>Không</b> ghi nhận chữ ký giả hay USDT/USDC mất peg. Điểm yếu thật: <b>khóa admin</b> của issuer.</p>
+    </div>
+  </div>
+  <div class="src">Nguồn: Tether, Circle 9/8/2022; Maker whitepaper; ForkLog 12/12/2026; Axios 2/12/2026</div>
+</section>
+
+<section data-n="16">
+  <div class="tag">Q12 · Q13</div>
+  <h2>Ai được phát hành? Euro thì sao?</h2>
+  <div class="grid">
+    <ul>
+      <li><b>Kỹ thuật:</b> ai cũng làm được (nhóm deploy 2 đồng trong vài phút)</li>
+      <li><b>Mỹ — GENIUS Act</b> (7/2025): chỉ tổ chức được cấp phép; dự trữ ≥ 1:1; <b>cấm trả lãi</b></li>
+      <li><b>EU — MiCA:</b> cần giấy phép e-money; Binance ngừng USDT cho EEA từ 3/2025</li>
+    </ul>
+    <div class="card">
+      <h3>Euro: dễ về kỹ thuật, khó về thị trường</h3>
+      <p>Tổng stablecoin Euro chỉ khoảng <b>0,8 tỷ EUR</b>, so với 278 tỷ USD</p>
+      <p>EURC (Circle) khoảng 484 triệu · EURCV (SG-Forge) khoảng 169 triệu · EURe khoảng 25 triệu</p>
+      <p class="muted small">MyUSD → "MyEUR": chỉ đổi oracle ETH/USD thành ETH/EUR</p>
+    </div>
+  </div>
+  <div class="src">Nguồn: Public Law 119-27; ESMA 17/1/2025; eurostablecoins.xyz 16/12/2026</div>
+</section>
+
+<section data-n="17">
+  <div class="tag">Q14 · Mua ở đâu cho rẻ</div>
+  <h2>Cá nhân ở VN: P2P → chọn mạng phí thấp</h2>
+  <div class="grid">
+    <table>
+      <tr><th>Cách</th><th>Chi phí</th></tr>
+      <tr><td>P2P (Binance/OKX/Bybit)</td><td>Chênh lệch −0,3% (16/12) đến +2,25% (5/12, lúc hoảng loạn)</td></tr>
+      <tr><td>CEX / DEX</td><td>Phí giao dịch + trượt giá</td></tr>
+      <tr><td>Mint trực tiếp</td><td>Chỉ tổ chức: Tether tối thiểu 100k USD, 0,1%</td></tr>
+    </table>
+    <table>
+      <tr><th>Mạng</th><th>Phí một lần chuyển</th></tr>
+      <tr><td>Solana / Base</td><td>khoảng 0,0004–0,0005 USD</td></tr>
+      <tr><td>Arbitrum</td><td>khoảng 0,0015 USD</td></tr>
+      <tr><td>TRON (không thuê energy)</td><td class="bad">khoảng 1,97 USD</td></tr>
+    </table>
+  </div>
+  <div class="src">Nguồn: coinglee P2P premium index (16/12/2026); Cryptsy (1/12/2026); tether.to/en/fees</div>
+</section>
+
+<section data-n="18">
+  <div class="tag">Q15 · Việt Nam</div>
+  <h2>VN có VNDC chưa? Có — và là bài học</h2>
+  <div class="grid">
+    <ul>
+      <li><b>VNDC</b> (2018): quảng cáo "bảo chứng 1:1 bằng VND"</li>
+      <li>3/2026: Bộ Công an khởi tố những người sáng lập ONUS/VNDC; VNDC <b>không được ký quỹ</b> như quảng cáo</li>
+      <li>→ Đồng fiat-backed <b>chỉ tốt bằng lời hứa của công ty phát hành</b></li>
+    </ul>
+    <div class="card">
+      <h3>Pháp lý 2026</h3>
+      <p>Luật Công nghiệp công nghệ số: công nhận tài sản số (từ 1/1/2026)</p>
+      <p>NQ 05/2025/NQ-CP: thí điểm; giao dịch bằng VND; tài sản mã hóa mới <b>không được dựa trên tiền pháp định</b></p>
+      <p class="muted small">Đến cuối 11/2026 chưa sàn nào được cấp phép</p>
+    </div>
+  </div>
+  <div class="src">Nguồn: mps.gov.vn 03/04/2026; Nghị quyết 05/2025/NQ-CP; CoinReporter 11/2026</div>
+</section>
+
+<section data-n="19">
+  <div class="tag">Kết luận</div>
+  <h2>3 bài học</h2>
+  <div class="g3">
+    <div class="card"><div class="big" style="font-size:48px">1</div><h3>Stablecoin là một lời hứa</h3><p>Hỏi: <b>ai</b> giữ lời hứa? Công ty và ngân hàng (USDT, USDC, VNDC) hay code và oracle (DAI, MyUSD)?</p></div>
+    <div class="card"><div class="big" style="font-size:48px">2</div><h3>Peg là quá trình chủ động</h3><p>Lãi suất + arbitrage + thanh lý. Oracle sai hoặc giá rơi quá nhanh → <b>nợ xấu</b>.</p></div>
+    <div class="card"><div class="big" style="font-size:48px">3</div><h3>Đánh đổi</h3><p>Fiat-backed: rẻ vốn nhưng tập trung, bị đóng băng. Crypto-backed: phi tập trung nhưng tốn 150% vốn và phụ thuộc oracle.</p></div>
+  </div>
+  <p class="small muted" style="margin-top:26px">Kết quả kỹ thuật: 44/44 test chấm điểm · 9 test mở rộng · tìm ra 2 lỗi trong lời giải mẫu (overflow ở <code>isLiquidatable</code>, lãi không nhập gốc)</p>
+</section>
+
+<section class="title" data-n="20">
+  <h1 style="margin-top:200px">Cảm ơn thầy và các bạn</h1>
+  <p>Hỏi đáp</p>
+</section>
+
+</body>
+</html>

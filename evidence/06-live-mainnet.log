@@ -1,0 +1,22 @@
+Ethereum mainnet via https://ethereum-rpc.publicnode.com
+Block 26642803 (2026-12-16T12:11:47.000Z), window: last 8 hour(s)
+
+USDC (Circle)
+  totalSupply on Ethereum : 46,438,062,534 USDC
+  paused                  : false
+  owner / masterMinter    : 0xFcb19e6a322b27c06842A71e8c725399f049AE3a / 0xE982615d461DD5cD06575BbeA87624fda4e3de17
+  blacklister / pauser    : 0x0A06BE16275B95a7d2567fBdAE118b36C7DA78F9 / 0x4914f61d25e5C567143774B76EdbF4D5109a8566
+USDT (Tether)
+  totalSupply on Ethereum : 80,281,603,380 USDT
+  paused / deprecated     : false / false
+  owner                   : 0xC6CDE7C39eB2f0F0095F41570af89eFC2C1Ea828
+
+Last 8 hour(s) on Ethereum:
+┌─────────┬────────┬─────────────┬───────────────┬─────────────┬───────────────┬────────────────┬─────────────┐
+│ (index) │ coin   │ minted (tx) │ minted        │ burned (tx) │ burned        │ net change     │ blacklisted │
+├─────────┼────────┼─────────────┼───────────────┼─────────────┼───────────────┼────────────────┼─────────────┤
+│ 0       │ 'USDC' │ 1355        │ '403,695,832' │ 736         │ '160,325,506' │ '+243,370,327' │ 0           │
+│ 1       │ 'USDT' │ 0           │ '0'           │ 0           │ '0'           │ '+0'           │ 0           │
+└─────────┴────────┴─────────────┴───────────────┴─────────────┴───────────────┴────────────────┴─────────────┘
+Supply goes UP when the issuer mints for a deposit and DOWN when it burns on redemption
+(or when tokens are bridged to another chain via burn-and-mint, e.g. Circle CCTP).

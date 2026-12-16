@@ -1,0 +1,15 @@
+sequenceDiagram
+  autonumber
+  participant P as Giá ETH/USD thật
+  participant A as Bot arbitrage
+  participant D as DEX ETH/MyUSD
+  participant E as MyUSDEngine
+  participant K as Bot thanh lý
+  P->>P: 2000 → 1700 (Oracle.setETHUSDPrice)
+  Note over D: DEX vẫn 2000 MyUSD/ETH<br/>⇒ 1 MyUSD = 0,85 USD
+  A->>D: bán 846.523 ETH lấy MyUSD
+  Note over D: DEX = 1700 ⇒ 1 MyUSD = 1,00 USD
+  K->>E: isLiquidatable(Carol)? 136% < 150% → true
+  K->>E: liquidate(Carol): đốt 12.500 MyUSD
+  E-->>K: 8,09 ETH (= nợ + 10%)
+  Note over E: Carol giữ 1,91 ETH dư, hệ thống vẫn đủ bảo chứng
